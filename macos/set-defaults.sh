@@ -219,10 +219,10 @@ defaults write com.apple.dock tilesize -int 72
 # Hide indicator lights for open applications in the Dock
 defaults write com.apple.dock show-process-indicators -bool false
 
-# Wipe all (default) app icons from the Dock
-# This is only really useful when setting up a new Mac, or if you don't use
-# the Dock to launch apps.
-defaults write com.apple.dock persistent-apps -array ""
+# Wiping every pinned app is opt-in: it emptied a Dock that was in use.
+if [ "${WIPE_DOCK:-0}" = 1 ]; then
+	defaults write com.apple.dock persistent-apps -array ""
+fi
 
 # Don't automatically rearrange Spaces based on most recent use
 defaults write com.apple.dock mru-spaces -bool false
