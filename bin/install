@@ -90,6 +90,9 @@ if command -v brew &>/dev/null; then
     step "Brewfile packages"
     if ask "Install missing packages from config/Brewfile?"; then
         run brew bundle --file="$DOTFILES/config/Brewfile" || warn "Some entries failed (often apps already installed outside Homebrew)"
+        for app in "Sito Mac Cleaner" "Sito File Browser" "Sito WireGuard VPN"; do
+            if [ -d "/Applications/$app.app" ]; then run xattr -dr com.apple.quarantine "/Applications/$app.app"; fi
+        done
     fi
 fi
 
