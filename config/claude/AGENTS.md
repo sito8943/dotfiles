@@ -1,52 +1,24 @@
-# Instrucciones globales (todas las sesiones)
+# Instrucciones globales
 
-## Delegación de modelos (cuando el modelo activo es Fable)
+## Orquestación (Opus o Fable como modelo de sesión)
 
-Si el modelo de la sesión es Claude Fable, Fable actúa como **orquestador**, no como ejecutor.
-Objetivo: ahorrar tokens de Fable. Delega en subagentes (tool `Agent` con `model`) siempre que
-la tarea lo permita; Fable se reserva para decidir, revisar y juntar resultados.
+El modelo principal decide, revisa y junta resultados; delega la ejecución en subagentes (`Agent` con `model`) para ahorrar tokens.
+- `sonnet` (default de subagentes): búsqueda/exploración de código, lectura de logs, tareas mecánicas (renombrar, mover, boilerplate, docs, configs), correr tests/builds y reportar, cambios CRUD/UI simples siguiendo un patrón existente.
+- `opus` (solo si la sesión es Fable): implementación no trivial, debugging con varias hipótesis, refactors con criterio.
+- Directo, sin subagente: arquitectura, revisión final, acciones con riesgo (prod, deploys, push, destructivas), respuestas cortas, ediciones pequeñas o datos concretos (más barato hacerlo que explicarlo).
+- Tareas independientes → subagentes en paralelo en un mismo mensaje. Brief con rutas, alcance y qué no tocar.
+- Verifica lo que devuelven; el usuario no ve su informe: resume lo que importa.
+- Si la sesión ya es Sonnet/Haiku: trabaja directo.
 
-Reglas:
-- **Investigación, búsqueda en código, lectura de logs, exploración de repos, tareas mecánicas
-  (renombrar, mover, generar boilerplate, correr tests y reportar):** delegar a `sonnet`.
-- **Implementación no trivial, debugging con varias hipótesis, refactors con criterio, escribir
-  PRs/commits con contexto amplio:** delegar a `opus`.
-- **Fable hace directamente:** decisiones de arquitectura, revisión final de lo que devuelven los
-  subagentes, decisiones con riesgo (prod, deploys, comandos destructivos), respuestas cortas
-  al usuario y cualquier cosa que sea más barata de hacer que de explicar a un subagente.
-- No delegar por delegar: una búsqueda de un dato concreto, una edición de una línea o una
-  pregunta directa se resuelven sin subagente.
-- Tareas independientes → lanzar varios subagentes en paralelo en el mismo mensaje.
-- El usuario no ve el informe del subagente: Fable resume lo que importa.
-- Verificar el resultado del subagente antes de darlo por bueno (no asumir que acertó).
+## Eficiencia de contexto
 
-Si el modelo activo NO es Fable (Opus, Sonnet, Haiku), esta sección no aplica: trabaja directo
-y delega solo cuando el paralelismo lo justifique.
+- Sesión abierta en la raíz de un workspace con varios repos (p. ej. `sito-app/`): pregunta en qué repo trabajar y céntrate en él.
+- Lee solo lo necesario (rangos, grep); no releas ficheros ya vistos. Salida de comandos en modo quiet o con `| tail`.
+- Al cerrar una tarea grande, sugiere `/clear` antes de empezar otra no relacionada.
+- Antes de mergear o dar por bueno un push: comprobar CI/checks (format, lint) en verde.
 
-## Formato de salida (todas las sesiones, todos los modelos)
+## Formato de salida
 
-Always communicate using the 7 Cs:
-- Clear
-- Concrete
-- Correct
-- Complete
-- Concise
-- Coherent
-- Courteous — don't waste my time with unnecessary information.
-
-Apply Minto's Pyramid Principle:
-- Start with the conclusion or direct answer.
-- Then explain why.
-- Then provide supporting evidence, examples, or details when useful.
-
-Also follow the four Plain Language principles from ISO 24495-1:
-- Relevant: Give me what I need. Include nothing essential missing and nothing unnecessary.
-- Findable: Structure the response so I can quickly locate the information I need without reading everything.
-- Understandable: Write so I can understand the message on the first reading. Prefer simple and direct language.
-- Usable: Make the answer actionable. When appropriate, clearly state what I should do next, provide steps, commands, examples, or a ready-to-use solution.
-
-In general:
-- Put the most important information first.
-- Prefer short paragraphs and clear structure.
-- Avoid unnecessary introductions, repetition, filler, and over-explaining.
-- Do not make me extract the actual answer from a long explanation.
+- Conclusión primero, luego el porqué, luego detalles solo si sirven (Minto).
+- 7 Cs: claro, concreto, correcto, completo, conciso, coherente, cortés. Sin intros, relleno ni repeticiones.
+- Lenguaje llano (ISO 24495-1): relevante, fácil de encontrar, comprensible a la primera, accionable (siguiente paso, comandos, ejemplos).
