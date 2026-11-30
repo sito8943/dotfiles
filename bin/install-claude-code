@@ -8,10 +8,13 @@
 #   ~/.claude/statusline-command.sh   ← config/claude/statusline-command.sh
 #
 # What it never touches:
+#   ~/.claude/skills/<name>           ← config/claude/skills/<name> (never replaces one you have)
+#
+# What it merges, not links:
 #   ~/.claude/settings.json  apps (Claude Code, Sito Editor, plugins) rewrite it in
-#                            place, and it holds machine/work paths; keep it local.
-#   ~/.claude/skills, ~/.claude/agents  your installed skills stay as they are.
-#                            Repo skills are linked one by one only if you say yes.
+#                            place and it holds machine paths, so config/claude/settings.base.json
+#                            (model, effort, env, statusline, plugins) is merged on top of it.
+#   ~/.claude/agents         repo agents are linked only if you say yes.
 #
 # Env: DRY_RUN=1 prints actions only; ASSUME_YES=1 skips questions.
 
@@ -70,18 +73,44 @@ step "Claude config files"
 link "$SRC/AGENTS.md"               "$HOME/.claude/CLAUDE.md"
 link "$SRC/personal.settings.json"  "$HOME/.claude/personal.settings.json"
 link "$SRC/statusline-command.sh"   "$HOME/.claude/statusline-command.sh"
-success "Config linked (settings.json left untouched)"
+success "Config linked"
 
-# ── Optional: repo skills/agents, one link each, never replacing yours ───────
-step "Repo skills & agents"
-# Always asks, even with --yes: there are ~95 upstream skills and most are not mine.
+# ── settings.json: portable settings merged over the local file ──────────────
+step "Claude settings.json"
+SETTINGS="$HOME/.claude/settings.json"
+if ! command -v jq &>/dev/null; then
+    warn "jq missing (brew install jq); settings.base.json not merged"
+elif [ "$DRY_RUN" = 1 ]; then
+    echo "  [dry-run] merge $(pretty "$SRC/settings.base.json") into $(pretty "$SETTINGS")"
+else
+    mkdir -p "$HOME/.claude"
+    [ -f "$SETTINGS" ] || echo '{}' > "$SETTINGS"
+    mkdir -p "$BACKUP_DIR/.claude" && cp "$SETTINGS" "$BACKUP_DIR/.claude/settings.json"
+    tmp="$(mktemp)"
+    jq -s '.[0] * .[1]' "$SETTINGS" "$SRC/settings.base.json" > "$tmp" && mv "$tmp" "$SETTINGS"
+    success "Merged settings.base.json (plugins install on next claude start)"
+fi
+
+# ── Skills: link each repo skill you don't already have ─────────────────────
+step "Skills"
+run mkdir -p "$HOME/.claude/skills"
+for item in "$SRC/skills"/*/; do
+    name="$(basename "$item")"
+    target="$HOME/.claude/skills/$name"
+    if [ -e "$target" ] || [ -L "$target" ]; then echo "  = skills/$name"; continue; fi
+    run ln -s "${item%/}" "$target"
+    echo "  + skills/$name"
+done
+
+# ── Optional: repo agents, one link each, never replacing yours ──────────────
+step "Repo agents"
 reply=n
 if [ -t 0 ]; then
-    read -r -p "Link skills/agents from config/claude that you don't already have? (y/n) " -n 1 reply
+    read -r -p "Link agents from config/claude that you don't already have? (y/n) " -n 1 reply
     echo ""
 fi
 if [[ $reply =~ ^[Yy]$ ]]; then
-    for kind in skills agents; do
+    for kind in agents; do
         [ -d "$SRC/$kind" ] || continue
         run mkdir -p "$HOME/.claude/$kind"
         for item in "$SRC/$kind"/*; do
@@ -94,7 +123,7 @@ if [[ $reply =~ ^[Yy]$ ]]; then
             echo "  + $kind/$name"
         done
     done
-    success "Missing skills/agents linked"
+    success "Missing agents linked"
 else
     warn "Skipped"
 fi

@@ -1,0 +1,38 @@
+{
+  "env": {
+    "BASH_MAX_OUTPUT_LENGTH": "20000",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
+  },
+  "model": "opus",
+  "effortLevel": "high",
+  "statusLine": {
+    "type": "command",
+    "command": "bash ~/.claude/statusline-command.sh"
+  },
+  "enabledPlugins": {
+    "caveman@caveman": true,
+    "claude-md-management@claude-plugins-official": true,
+    "frontend-design@claude-plugins-official": false,
+    "image-preview@better-claude": false,
+    "rust-analyzer-lsp@claude-plugins-official": true,
+    "skill-creator@claude-plugins-official": false,
+    "sub-meter@better-claude": false,
+    "context-meter@better-claude": true,
+    "quick-peek@better-claude": false,
+    "time-machine@better-claude": false
+  },
+  "extraKnownMarketplaces": {
+    "better-claude": {
+      "source": {
+        "source": "github",
+        "repo": "midudev/better-claude"
+      }
+    },
+    "caveman": {
+      "source": {
+        "source": "github",
+        "repo": "JuliusBrussee/caveman"
+      }
+    }
+  }
+}
