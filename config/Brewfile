@@ -1,6 +1,8 @@
 # Brewfile — install with: brew bundle --file="$DOTFILES/config/Brewfile"
 # Node comes from nvm (installed by bin/install), not Homebrew.
 
+tap "sito8943/tap"
+
 # Core tools
 brew "git"
 brew "php"
@@ -44,6 +46,11 @@ cask "visual-studio-code"
 cask "docker"
 cask "codex"
 cask "stats"
+
+# Sito apps (sito8943/tap, unsigned: bin/install clears quarantine)
+cask "sito8943/tap/sito-mac-cleaner"
+cask "sito8943/tap/sito-file-browser"
+cask "sito8943/tap/sito-wireguard-vpn"
 # Claude Code uses the native installer (bin/install-claude-code), not the cask.
 
 # QuickLook plugins
