@@ -46,6 +46,9 @@ cask "visual-studio-code"
 cask "docker"
 cask "codex"
 cask "stats"
+cask "rectangle"
+cask "shottr"
+cask "monitorcontrol"
 
 # Sito apps (sito8943/tap, unsigned: bin/install clears quarantine)
 cask "sito8943/tap/sito-mac-cleaner"
