@@ -43,6 +43,7 @@ Read the repo `package.json` and load ONLY the matching reference:
 - Most Tailwind repos: avoid long utility chains in JSX; use a sibling `styles.css` with semantic class names, `@reference` to the tokens file and `@apply`; states via modifier classes or data attributes.
 - Exact approach differs (wallet allows some inline utilities, portfolio/deck/notes forbid them, file-browser and sito-editor use plain CSS, no Tailwind): repo CLAUDE.md wins.
 - New UI should animate smoothly (fade/ease via motion tokens) and respect `prefers-reduced-motion` (`motion-reduce:` fallback).
+- Adding or changing a card, tile, panel, list or grid of them: read `references/cards.md` (7 UI rules: no box around a flat list, padding ≥ radius, concentric radii, microcopy under CTAs, truth instead of zeros, table vs cards).
 
 ## 5. Icons and types
 
